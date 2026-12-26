@@ -1,4 +1,4 @@
-// Jelly Glow Room: four glowing tubes. The sea nettle matches shadow 2.
+// Jelly Glow Room: four glowing tubes. The sea nettle matches the middle shadow on the card.
 // One module: tappable areas and logic first, hints next, the room's art last.
 
 import { el, wait, tween, label } from '../../../engine/svg.js';

@@ -69,11 +69,11 @@ export const T = {
     },
     'shark-bay': {
       noCard: ['Wow, big fish! We need a clue first.', 'Go to the Welcome Hall and talk to Marina.'],
-      find: ['Tap a fish to see it up close.', 'Find the fish that match shadows 1 and 3.'],
+      find: ['Tap a fish to see it up close.', 'Find the 2 fish that match your shadow card.'],
     },
     'jelly-glow': {
       noCard: ['So pretty! We need a clue first.', 'Go to the Welcome Hall and talk to Marina.'],
-      find: ['Tap a tube to wake the jellies.', 'Find the jelly that matches shadow 2.'],
+      find: ['Tap a tube to wake the jellies.', 'Find the jelly that matches your shadow card.'],
     },
     'fish-kitchen': {
       card: ['Inky looks hungry. What does he like to eat?', 'Move the apron. Read the lunch card.'],

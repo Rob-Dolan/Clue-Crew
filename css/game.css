@@ -36,6 +36,7 @@ html, body {
 .shadow .ln { fill: none !important; }
 .sil * { fill: #9aa0b5 !important; stroke: #5d6380 !important; }
 .sil .ln { fill: none !important; }
+.sil .ln2 { stroke: #9aa0b5 !important; }   /* the colour stroke of an outlined line stays light, like a fill */
 
 /* Animation classes. Put them on a group that has no transform attribute. */
 .wobble, .pop, .popin, .bob, .pulse, .pulse-loop, .twinkle, .sway, .shake, .spin, .breathe, .flicker, .lift {

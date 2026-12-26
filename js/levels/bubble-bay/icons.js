@@ -12,15 +12,29 @@ const eye = (g, x, y, r = 4) => { C(g, x, y, r, '#fff', { 'stroke-width': 2 }); 
 const cheeks = (g, x1, x2, y) => { for (const x of [x1, x2]) fillEl(g, 'ellipse', { cx: x, cy: y, rx: 6.5, ry: 4.5, fill: '#ff8f85', opacity: 0.65 }); };
 const toyEyes = (g, x1, x2, y, rx = 4.2, ry = 6) => { for (const x of [x1, x2]) { E(g, x, y, rx, ry, INK, NO); C(g, x + rx * 0.3, y - ry * 0.42, rx * 0.4, '#fff', NO); } };
 function fillEl(g, tag, attrs) { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) n.setAttribute(k, attrs[k]); g.appendChild(n); return n; }
+// An octopus must never be mistaken for a jellyfish: its eight arms curl and spread out
+// sideways (a jelly's hang straight down), two of them wave in the air, and they have suckers.
+const OCTO_ARMS = [
+  'M-22,-3 C-38,-3 -49,-14 -45,-27 C-42,-35 -32,-32 -34,-24',   // waving in the air
+  'M-21,7 C-35,9 -47,17 -46,29 C-45,39 -34,39 -34,31',
+  'M-13,12 C-21,22 -28,33 -21,41 C-15,47 -7,42 -12,35',
+  'M-4,13 C-5,24 -9,33 -4,42',
+];
 function octopus(g, col, dk, lt, happy) {
-  [[-24, 22], [-9, 27], [9, 27], [24, 22]].forEach(([x, y]) => E(g, x, y, 8.5, 12, dk));
-  P(g, 'M-35,0 C-35,-46 35,-46 35,0 C35,18 20,25 0,25 C-20,25 -35,18 -35,0Z', col);
-  patch(g, 'M-24,-18 C-16,-34 4,-36 14,-32 C0,-32 -14,-28 -24,-18Z', lt);
-  patch(g, 'M33,-4 C33,16 20,24 0,24 C-6,24 -12,23 -18,21 C6,20 24,10 26,-4Z', dk, 0.5);
-  if (happy) cheeks(g, -24, 24, 6);
-  toyEyes(g, -13, 13, -6, 4.6, 6.6);
-  if (happy) Ln(g, 'M-6,8 Q0,14 6,8', INK, 2.8);
-  else { Ln(g, 'M-21,-17 L-8,-13 M21,-17 L8,-13', INK, 3); Ln(g, 'M-6,12 Q0,7 6,12', INK, 2.8); }
+  for (const side of [1, -1]) {
+    const arms = fillEl(g, 'g', { transform: `scale(${side} 1)` });
+    const d = OCTO_ARMS.join(' ');
+    Ln(arms, d, INK, 13.5);
+    Ln(arms, d, dk, 8, { class: 'ln ln2' });
+    for (const [x, y] of [[-44, -22], [-40, -10], [-44, 24], [-39, 14], [-23, 37], [-19, 26]]) dot(arms, x, y, 1.9, lt);
+  }
+  P(g, 'M-28,-2 C-32,-47 32,-47 28,-2 C28,10 17,16 0,16 C-17,16 -28,10 -28,-2Z', col);
+  patch(g, 'M-20,-20 C-13,-35 4,-37 13,-33 C0,-33 -12,-29 -20,-20Z', lt);
+  patch(g, 'M26,-6 C27,9 16,15 0,15 C-5,15 -10,14 -15,12 C4,12 19,5 20,-6Z', dk, 0.5);
+  if (happy) cheeks(g, -20, 20, 4);
+  toyEyes(g, -11, 11, -8, 4.4, 6.4);
+  if (happy) Ln(g, 'M-5,5 Q0,10 5,5', INK, 2.8);
+  else { Ln(g, 'M-18,-18 L-6,-14 M18,-18 L6,-14', INK, 3); Ln(g, 'M-5,8 Q0,4 5,8', INK, 2.8); }
 }
 
 export const I = {
@@ -159,7 +173,7 @@ export const I = {
   inky(g) { octopus(g, '#ff8a3c', '#e86a1c', '#ffc08a', true); },
   'inky-grey'(g) { octopus(g, '#a3a9bd', '#858ba3', '#c4c9d8', false); },
   coral(g) {
-    Ln(g, 'M6,26 C10,44 -12,46 -10,34 C-9,28 -1,29 -1,35', INK, 12); Ln(g, 'M6,26 C10,44 -12,46 -10,34 C-9,28 -1,29 -1,35', '#ffb83f', 6.5);
+    Ln(g, 'M6,26 C10,44 -12,46 -10,34 C-9,28 -1,29 -1,35', INK, 12); Ln(g, 'M6,26 C10,44 -12,46 -10,34 C-9,28 -1,29 -1,35', '#ffb83f', 6.5, { class: 'ln ln2' });
     P(g, 'M16,2 L32,6 L20,20Z', '#ff7fa8');
     E(g, 4, 16, 15, 19, '#ffb83f');
     patch(g, 'M10,2 C18,10 18,24 10,32 C14,22 14,12 10,2Z', '#f09a2c');

@@ -1,4 +1,4 @@
-// Shark Bay: five big creatures with numbered tags. Two of them match shadows 1 and 3.
+// Shark Bay: five big creatures with numbered tags. Two of them match the first and last shadows on the card.
 // One module: tappable areas and logic first, hints next, the room's art last.
 
 import { el, wait, tween } from '../../../engine/svg.js';

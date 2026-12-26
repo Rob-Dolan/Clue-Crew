@@ -11,15 +11,16 @@ function paper(g) {
   el('rect', { x: -286, y: -186, width: 572, height: 372, rx: 16, fill: 'none', stroke: '#e6dcc0', 'stroke-width': 4 }, g);
 }
 
-/** Shadow Card: three black shadows labelled 1, 2, 3, each over the map icon of the room to search. */
+/**
+ * Shadow Card: three black shadows in a row, each over the map icon of the room to search.
+ * (The owner removed the 1, 2, 3 labels: the order is simply left to right, as on the lock.)
+ */
 export function drawShadowCard(game, g) {
   paper(g);
   LOCK.shadows.forEach((s, i) => {
     const x = (i - 1) * 188;
     R(g, x - 82, -150, 164, 176, '#dff1ff', { rx: 18 });
     game.icon(g, s.creature, x, -56, 1.42, { class: 'shadow' });
-    C(g, x - 62, -150, 27, UI.gold);
-    label(g, String(i + 1), x - 62, -138, 36);
     P(g, `M${x - 9},38 h18 v14 h13 l-22,22 l-22,-22 h13Z`, UI.gold);
     C(g, x, 132, 48, game.level.rooms[s.room].color);
     game.icon(g, 'room:' + s.room, x, 132, 0.74);
