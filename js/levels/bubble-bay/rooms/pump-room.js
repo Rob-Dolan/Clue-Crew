@@ -309,22 +309,21 @@ function art(game, layer) {
   R(board, BX - 16, 333, 12, 30, K.brass, { rx: 3, 'stroke-width': 2.5 });
   R(board, BX + 4 * S + 4, 405, 12, 30, K.brass, { rx: 3, 'stroke-width': 2.5 });
   const cells = {};
-  const needles = [];
   for (let r = 0; r < PIPES.rows; r++) for (let c = 0; c < PIPES.cols; c++) {
     const key = `${c},${r}`;
     const cell = PIPES.cells[key];
     const { x, y } = cellAt(c, r);
     const sq = G(board, x, y);
     if (!cell) {
-      // metal plate with rivets and a gauge whose needle points to zero
-      R(sq, -33, -33, 66, 66, K.steel, { rx: 6, 'stroke-width': 2.5 });
-      patch(sq, 'M-30,-30 h60 v7 h-60Z', K.steelLt);
-      Ln(sq, dots([[-25, -25], [25, -25], [-25, 25], [25, 25]]), K.steelDeep, 5);
-      C(sq, 0, 1, 17, K.cream, { 'stroke-width': 2.5 });
-      Ln(sq, 'M-11,8 A14,14 0 1 1 11,8', (c + r) % 2 ? K.red : K.greenDk, 3, { 'stroke-dasharray': '3 5' });
-      const needle = el('g', { style: 'transform-origin:0px 0px' }, G(sq, 0, 1));
-      Ln(needle, 'M0,0 L-9,8', K.red, 3.5);
-      needles.push(needle);
+      // a solid concrete block, the same as in the close-up: clearly not something that moves
+      const flip = (c + r) % 2 ? -1 : 1;
+      R(sq, -33, -33, 66, 66, '#a9a9a1', { rx: 3, 'stroke-width': 2.5 });
+      patch(sq, 'M-31,-31 h62 l-6,6 h-50Z', '#d2d2c9');
+      patch(sq, 'M-31,-31 l6,6 v50 l-6,6Z', '#bfbfb6');
+      patch(sq, 'M31,-31 l-6,6 v50 l6,6Z', '#8a8a84');
+      patch(sq, 'M-31,31 h62 l-6,-6 h-50Z', '#787873');
+      Ln(sq, dots([[-14, -10], [5, -16], [16, -4], [-6, 4], [12, 11], [-16, 15], [1, 19]].map(([u, v]) => [u * flip, v])), '#8d8d86', 3);
+      Ln(sq, `M${-16 * flip},-3 l${5 * flip},4 l${-2 * flip},5 l${4 * flip},3`, '#6c6c67', 1.8);
       continue;
     }
     R(sq, -33, -33, 66, 66, '#4b5786', { rx: 6, 'stroke-width': 2.5 });
@@ -659,9 +658,8 @@ function art(game, layer) {
         }
         await wait(300);
       },
-      // the needles on the board twitch and the water glints
+      // the board gives a little rattle (and Coral's home bubbles once she is back)
       'pipe-board': async () => {
-        needles.forEach((n, i) => tween(n, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(70deg)' }, { transform: 'rotate(-12deg)' }, { transform: 'rotate(0deg)' }], { duration: 600, delay: i * 50, fill: 'none' }));
         if (game.isHome('coral')) { pop(homePop); riseBubble(homeFx, HOME.x - 22, HOME.y + 10, 5, 50); }
         await wait(350);
       },

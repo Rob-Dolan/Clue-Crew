@@ -180,15 +180,15 @@ export function pipes(game, g, panel) {
       const { x, y } = center(c, r);
       const sq = G(dyn, x, y);
       if (!cell) {
-        // metal plate with rivets and a gauge at zero: cannot be tapped
-        R(sq, -HALF + 4, -HALF + 4, CELL - 8, CELL - 8, K.steel, { rx: 10 });
-        patch(sq, `M${-HALF + 9},${-HALF + 8} h${CELL - 18} v9 h${-CELL + 18}Z`, K.steelLt);
-        patch(sq, `M${-HALF + 9},${HALF - 18} h${CELL - 18} v10 h${-CELL + 18}Z`, K.steelDk, 0.6);
-        Ln(sq, dots([[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([u, v]) => [u * (HALF - 17), v * (HALF - 17)])), K.board, 9);
-        C(sq, 0, 2, 29, K.cream);
-        Ln(sq, 'M-19,15 A24,24 0 1 1 19,15', (c + r) % 2 ? K.red : K.green, 4.5, { 'stroke-dasharray': '4 7' });
-        Ln(sq, 'M0,2 L-15,15', K.red, 5); C(sq, 0, 2, 4.5, INK, NO);
-        patch(sq, 'M-17,-16 l10,0 l-12,20 l-6,0Z', '#ffffff', 0.5);
+        // a solid concrete block: plain and heavy, clearly not something that turns or can be tapped
+        const B = HALF - 4, bev = 11, flip = (c + r) % 2 ? -1 : 1;
+        R(sq, -B, -B, B * 2, B * 2, '#a9a9a1', { rx: 4 });
+        patch(sq, `M${-B + 3},${-B + 3} h${B * 2 - 6} l${-bev},${bev} h${-(B * 2 - 6 - bev * 2)}Z`, '#d2d2c9');
+        patch(sq, `M${-B + 3},${-B + 3} l${bev},${bev} v${B * 2 - 6 - bev * 2} l${-bev},${bev}Z`, '#bfbfb6');
+        patch(sq, `M${B - 3},${-B + 3} l${-bev},${bev} v${B * 2 - 6 - bev * 2} l${bev},${bev}Z`, '#8a8a84');
+        patch(sq, `M${-B + 3},${B - 3} h${B * 2 - 6} l${-bev},${-bev} h${-(B * 2 - 6 - bev * 2)}Z`, '#787873');
+        Ln(sq, dots([[-26, -18], [8, -30], [30, -8], [-12, 6], [22, 20], [-30, 28], [2, 34], [-34, -34], [36, -34]].map(([u, v]) => [u * flip, v])), '#8d8d86', 4.5);
+        Ln(sq, `M${-30 * flip},-6 l${9 * flip},7 l${-3 * flip},9 l${8 * flip},6 M${14 * flip},-20 l${8 * flip},-5`, '#6c6c67', 2.5);
         continue;
       }
       const inner = el('g', null, sq);
