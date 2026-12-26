@@ -1,0 +1,186 @@
+// Full-screen moments: title, intro panels, the ending caption, the Sound panel
+// and the bubble-wipe between rooms.
+
+import { el, clear, label, tween, wait, textWidth, W, H } from './svg.js';
+import { UI, OUT, INK } from './art/palette.js';
+import { C, R, G, Ln, bubbles } from './art/kit.js';
+import { drawPip, uiIcon } from './art/ui.js';
+import { loadState, hasProgress } from './state.js';
+
+export function initScreens(game) {
+  const layer = game.layers.screens;
+  const fx = game.layers.fx;
+  const level = game.level;
+  const T = game.T;
+
+  function bigButton(parent, name, cx, cy, w, h, text, icon, fill, fn) {
+    const grp = G(parent, cx, cy, 1, { 'data-ui': name });
+    const inner = el('g', null, grp);
+    R(inner, -w / 2, -h / 2, w, h, fill, { rx: h / 2.4, 'stroke-width': 5 });
+    el('rect', { x: -w / 2 + 12, y: -h / 2 + 9, width: w - 24, height: h * 0.2, rx: h * 0.1, fill: '#fff', opacity: 0.28 }, inner);
+    const size = Math.min(52, h * 0.44);
+    const tw = textWidth(text, size);
+    uiIcon(inner, icon, -tw / 2 - 10, 0, h / 110);
+    label(inner, text, 24, size * 0.35, size, { fill: '#fff', stroke: INK, strokeW: 6 });
+    game.tap(grp, () => { game.audioWanted = true; game.audio.unlock(); game.sfx.bloop(); fn(); });
+    return grp;
+  }
+
+  function seaBackdrop(parent) {
+    ['#0a1b4d', '#0e2a66', '#12397f', '#174a96', '#1d5cab'].forEach((c, i) => el('rect', { y: i * 154, width: W, height: 156, fill: c }, parent));
+    bubbles(parent, 40, 760, 940, 700, 12, 4);
+  }
+
+  const screens = {
+    // ---- title --------------------------------------------------------------
+    title() {
+      game.screen = 'title';
+      game.overlay = null;
+      game.hud.show(false);
+      game.light.show(false);
+      game.leaveRoom();
+      clear(layer);
+      const root = el('g', { 'data-screen': 'title' }, layer);
+      game.tap(el('rect', { width: W, height: H, fill: '#0a1b4d' }, root), () => {});
+      seaBackdrop(root);
+      level.titleArt?.(game, root);
+      label(root, T.ui.title, 512, 214, 128, { fill: UI.gold, stroke: INK, strokeW: 14 });
+      label(root, T.ui.level, 512, 286, 44, { fill: '#ffffff', stroke: INK, strokeW: 8 });
+      const p = G(root, 512, 392, 1.5);
+      drawPip(el('g', { class: 'bob' }, p));
+      const saved = loadState(level);
+      if (hasProgress(saved)) {
+        bigButton(root, 'continue', 512, 536, 440, 118, T.ui.cont, 'play', UI.green, () => game.continueGame(saved));
+        bigButton(root, 'new-game', 512, 672, 330, 84, T.ui.newGame, 'again', UI.sea, () => game.newGame());
+      } else {
+        bigButton(root, 'play', 512, 580, 400, 130, T.ui.play, 'play', UI.green, () => game.newGame());
+      }
+    },
+
+    // ---- intro: three picture panels with one caption each ------------------
+    async intro() {
+      game.screen = 'intro';
+      for (let i = 0; i < level.intro.length; i++) {
+        clear(layer);
+        const root = el('g', { 'data-screen': 'intro', 'data-panel': i }, layer);
+        el('rect', { width: W, height: H, fill: '#0a1b4d' }, root);
+        const pic = el('g', { class: 'popin' }, root);
+        level.intro[i](game, pic);
+        R(root, 62, 596, 900, 110, '#ffffff', { rx: 30, 'stroke-width': 5 });
+        label(root, T.intro[i], 480, 664, 40);
+        const nx = G(root, 896, 651);
+        C(nx, 0, 0, 40, UI.green, { 'stroke-width': 4 });
+        uiIcon(el('g', { class: 'pulse-loop' }, nx), 'play', 0, 0, 0.7);
+        await new Promise(resolve => {
+          const hit = el('rect', { width: W, height: H, fill: 'transparent', 'data-ui': 'intro-next' }, root);
+          const t0 = performance.now();
+          game.tap(hit, () => { if (performance.now() - t0 > 250) { game.sfx.bloop(); resolve(); } });
+        });
+      }
+      clear(layer);
+      game.screen = null;
+    },
+
+    // ---- ending ---------------------------------------------------------------
+    async ending() {
+      const s = game.state;
+      game.busy++;
+      try {
+        await wait(500);
+        game.closeCloseup();
+        await game.light.powerOn();      // the lights flicker on in the current room
+        s.ended = true;
+        game.commit();
+        await wait(900);
+        game.celebrating = true;
+        await game.enterRoom(level.startRoom);
+      } finally {
+        game.busy--;
+      }
+      game.sfx.ending();
+      screens.caption();
+    },
+
+    caption() {
+      game.screen = 'ending';
+      clear(layer);
+      const root = el('g', { 'data-screen': 'ending' }, layer);
+      const conf = el('g', null, root);
+      bubbles(conf, 30, 780, 960, 820, 22, 7);
+      const pop = el('g', { class: 'popin' }, root);
+      game.tap(R(pop, 140, 574, 744, 180, '#ffffff', { rx: 34, 'stroke-width': 5 }), () => {});
+      label(pop, T.ui.caseClosed, 512, 632, 42);
+      bigButton(pop, 'play-again', 512, 700, 360, 82, T.ui.playAgain, 'again', UI.green, () => { screens.closeCaption(false); game.newGame(); });
+      const x = G(pop, 878, 582, 1, { 'data-ui': 'caption-close' });
+      C(x, 0, 0, 37, UI.red, { 'stroke-width': 4 });
+      Ln(x, 'M-13,-13 L13,13 M13,-13 L-13,13', '#fff', 9);
+      game.tap(x, () => { game.sfx.bloop(); screens.closeCaption(true); });
+    },
+
+    /** Closing the caption lets the player keep exploring the bright rooms. */
+    closeCaption(rebuild) {
+      clear(layer);
+      game.screen = null;
+      game.celebrating = false;
+      if (rebuild) game.enterRoom(game.state.room, { wipe: false });
+    },
+
+    // ---- Sound panel: two large picture toggles -----------------------------
+    soundPanel() {
+      if (game.overlay === 'sound') { screens.closeSound(); return; }
+      game.overlay = 'sound';
+      const root = el('g', { 'data-overlay': 'sound', id: 'sound-panel' }, layer);
+      game.tap(el('rect', { width: W, height: H, fill: '#050a25', opacity: 0.35 }, root), () => screens.closeSound());
+      const pop = el('g', { class: 'popin' }, root);
+      game.tap(R(pop, 664, 104, 348, 196, UI.panel, { rx: 28, 'stroke-width': 5 }), () => {});
+      const draw = () => {
+        pop.querySelectorAll('[data-toggle]').forEach(n => n.remove());
+        [['music', 'note', 754], ['sounds', 'speaker', 922]].forEach(([key, icon, cx]) => {
+          const on = !!game.state.settings[key];
+          const b = G(pop, cx, 202, 1, { 'data-ui': 'toggle-' + key, 'data-toggle': key, 'data-on': on ? '1' : '0' });
+          R(b, -70, -76, 140, 152, on ? '#c9f2d4' : '#e3e3ea', { rx: 24, 'stroke-width': 4 });
+          const ic = uiIcon(b, icon, 0, -12, 1.05);
+          if (!on) { ic.setAttribute('opacity', '0.45'); uiIcon(b, 'off', 0, -12, 1); }
+          C(b, 0, 50, 15, on ? UI.green : UI.grey);
+          if (on) uiIcon(b, 'check', 0, 50, 0.36);
+          game.tap(b, () => {
+            game.state.settings[key] = !on;
+            game.save();
+            game.audio.apply();
+            game.sfx.select();
+            draw();
+          });
+        });
+      };
+      draw();
+    },
+    closeSound() {
+      const n = layer.querySelector('#sound-panel');
+      if (n) n.remove();
+      if (game.overlay === 'sound') game.overlay = null;
+    },
+
+    // ---- bubble wipe between rooms ------------------------------------------
+    async wipe(swap) {
+      const g = el('g', { 'data-wipe': '1' }, fx);
+      const sheet = el('g', null, g);
+      el('rect', { x: -20, y: 0, width: W + 40, height: H + 80, fill: '#49b9e8' }, sheet);
+      for (let i = 0; i < 12; i++) {
+        const x = i * 94 + (i % 2) * 20;
+        el('circle', { cx: x, cy: 4, r: 62 + (i % 3) * 14, fill: '#49b9e8' }, sheet);
+        el('circle', { cx: x + 40, cy: H + 76, r: 62 + (i % 2) * 18, fill: '#49b9e8' }, sheet);
+        el('circle', { cx: 60 + i * 84, cy: 120 + ((i * 197) % 560), r: 16 + (i % 4) * 9, fill: '#8fdcf7', opacity: 0.8 }, sheet);
+        el('circle', { cx: 20 + i * 90, cy: 80 + ((i * 331) % 600), r: 8 + (i % 3) * 5, fill: '#d6f4ff', opacity: 0.8 }, sheet);
+      }
+      game.sfx.swoosh();
+      const far = H + 170;
+      await tween(sheet, [{ transform: `translateY(${far}px)` }, { transform: 'translateY(-40px)' }], { duration: 300, easing: 'ease-in' });
+      try { swap(); } catch (e) { console.error(e); }
+      await wait(60);
+      await tween(sheet, [{ transform: 'translateY(-40px)' }, { transform: `translateY(${-far - 40}px)` }], { duration: 300, easing: 'ease-out' });
+      g.remove();
+    },
+  };
+
+  game.screens = screens;
+}

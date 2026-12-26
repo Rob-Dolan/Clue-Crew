@@ -1,0 +1,15 @@
+{
+  "name": "clue-crew",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Clue Crew - kid detective game. Level 1: Lights Out at Bubble Bay.",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "dev": "node tools/serve.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

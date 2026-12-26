@@ -1,0 +1,19 @@
+{
+  "name": "Clue Crew",
+  "short_name": "Clue Crew",
+  "description": "Kid detectives who help people by finding clues.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#05071a",
+  "theme_color": "#05071a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23123a7a'/%3E%3Cellipse cx='50' cy='56' rx='30' ry='21' fill='%23ffd23f' stroke='%231b1740' stroke-width='5'/%3E%3Ccircle cx='43' cy='56' r='13' fill='%23bfe9ff' stroke='%231b1740' stroke-width='5'/%3E%3Ccircle cx='38' cy='55' r='3.5' fill='%231b1740'/%3E%3Ccircle cx='48' cy='55' r='3.5' fill='%231b1740'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

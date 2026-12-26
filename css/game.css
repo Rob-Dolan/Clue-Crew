@@ -1,0 +1,97 @@
+/* Clue Crew: page shell, stage scaling and shared animation classes. */
+
+html, body {
+  margin: 0; padding: 0; position: fixed; inset: 0; overflow: hidden;
+  background: #05071a;
+  overscroll-behavior: none; touch-action: none;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+
+/* 4:3 stage, centred; the page background shows as dark bars on wider screens. */
+#stage {
+  position: absolute; left: 50%; top: 50%;
+  width: min(100vw, 133.3333vh); height: min(100vh, 75vw);
+  transform: translate(-50%, -50%);
+  overflow: hidden; background: #0b1030; touch-action: none;
+}
+#stage svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#depth { position: absolute; inset: 0; pointer-events: none; }
+#stage #depth svg.depth { overflow: visible; will-change: transform; pointer-events: none; }
+#room-svg, #dark-svg, #ui-svg { pointer-events: none; }
+#dark-svg { will-change: opacity; }
+#stage [data-tap] { pointer-events: all; cursor: pointer; }
+
+.txt {
+  font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", "Nunito", "Varela Round", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 700; pointer-events: none;
+}
+
+/* Turn-the-iPad picture, portrait only. */
+#turn { display: none; position: fixed; inset: 0; z-index: 10; background: #0b1030; align-items: center; justify-content: center; }
+@media (orientation: portrait) { #turn { display: flex; } }
+
+/* Silhouette looks: black shadows for clue cards, grey for unlit badges. */
+.shadow * { fill: #17152f !important; stroke: #17152f !important; }
+.shadow .ln { fill: none !important; }
+.sil * { fill: #9aa0b5 !important; stroke: #5d6380 !important; }
+.sil .ln { fill: none !important; }
+
+/* Animation classes. Put them on a group that has no transform attribute. */
+.wobble, .pop, .popin, .bob, .pulse, .pulse-loop, .twinkle, .sway, .shake, .spin, .breathe, .flicker, .lift {
+  transform-box: fill-box; transform-origin: center;
+}
+@keyframes wobble { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-7deg); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
+.wobble { animation: wobble .5s ease-in-out; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(3px); } }
+.shake { animation: shake .5s ease-in-out; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.2); } 100% { transform: scale(1); } }
+.pop { animation: pop .45s ease-out; }
+@keyframes popin { from { transform: scale(.72); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.popin { animation: popin .2s ease-out; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.bob { animation: bob 2.6s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+.pulse { animation: pulse .8s ease-in-out 3; }
+.pulse-loop { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { transform: scale(0) rotate(0); opacity: 0; } 50% { transform: scale(1) rotate(40deg); opacity: 1; } }
+.twinkle { animation: twinkle .8s ease-in-out 3 both; }
+@keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.sway { animation: sway 4s ease-in-out infinite; transform-origin: 50% 0; }
+@keyframes sway-s { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
+.sway-s { animation: sway-s 7s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin .9s ease-in-out; }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, .985); } }
+.breathe { animation: breathe 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes flicker { 0%, 100% { opacity: 1; } 45% { opacity: .82; } 55% { opacity: .95; } 70% { opacity: .86; } }
+.flicker { animation: flicker 2.2s linear infinite; }
+@keyframes lift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.slot.sel .slot-in { animation: lift .9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes blink { 0%, 91%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+.blink { animation: blink 4.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes crank { to { transform: rotate(360deg); } }
+.crank { animation: crank 1.3s linear infinite; }
+@keyframes nod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5px); } }
+.nod { animation: nod 1.3s ease-in-out infinite; }
+@keyframes grass { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.grass { animation: grass 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes shimmer { 0%, 100% { opacity: .2; } 50% { opacity: .55; } }
+.shimmer { animation: shimmer 3.4s ease-in-out infinite; animation-delay: var(--dl, 0s); }
+.paused * { animation-play-state: paused !important; }
+
+/* Slow automatic depth sway: each layer drifts a few pixels. */
+/* d is in stage units: 0.09765% of the stage width is one unit. */
+@keyframes drift { 0%, 100% { transform: translateX(calc(var(--d, 4) * -0.09765%)); } 50% { transform: translateX(calc(var(--d, 4) * 0.09765%)); } }
+.drift { animation: drift 11s ease-in-out infinite; }
+@keyframes rise { from { transform: translateY(0); opacity: 0; } 12% { opacity: .9; } to { transform: translateY(var(--rise, -260px)); opacity: 0; } }
+.rise { animation: rise var(--t, 5s) linear infinite; animation-delay: var(--dl, 0s); opacity: 0; }
+@keyframes rainfall { from { transform: translateY(-40px); } to { transform: translateY(40px); } }
+.rain { animation: rainfall .5s linear infinite; }
+@keyframes swim { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(var(--sx, 30px), var(--sy, -8px)); } }
+.swim { animation: swim var(--t, 7s) ease-in-out infinite; animation-delay: var(--dl, 0s); }
+
+@media (prefers-reduced-motion: reduce) {
+  .drift { animation: none; }
+}
