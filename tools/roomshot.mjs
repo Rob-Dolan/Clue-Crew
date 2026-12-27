@@ -1,6 +1,7 @@
 // Development tool: screenshot one room in a chosen state.
 //
 //   node tools/roomshot.mjs --root . --port 8140 --room shark-bay --name shark-dark
+//        [--level sunny-zoo]        which level (default: level 1, Bubble Bay)
 //        [--state '{"flags":{"ballRolled":true},"bag":{"fish":2},"notebook":["shadow-card"],"rescued":["tuck"],"ended":true}']
 //        [--taps hammerhead,crab]   tap these room objects in order (bubbles are tapped through)
 //        [--closeup lock]           open a close-up before the shot
@@ -31,14 +32,14 @@ try {
   const page = await (await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true })).newPage();
   page.on('pageerror', e => console.log('PAGEERROR', e.message));
   page.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
-  await page.goto(`http://localhost:${port}/index.html`);
+  await page.goto(`http://localhost:${port}/index.html${args.level ? '?level=' + args.level : ''}`);
   await page.waitForFunction(() => window.__clue && window.__clue.screen === 'title', null, { timeout: 10000 });
   await page.evaluate(async ([room, extra, celebrate]) => {
     const g = window.__clue;
     const { newState } = await import('./js/engine/state.js');
     const s = newState(g.level);
     s.started = true;
-    Object.assign(s.flags, { metMarina: true }, extra.flags || {});
+    Object.assign(s.flags, { metMarina: true, metZara: true }, extra.flags || {});
     Object.assign(s.bag, extra.bag || {});
     if (extra.notebook) s.notebook.push(...extra.notebook);
     if (extra.rescued) s.rescued.push(...extra.rescued);
@@ -48,7 +49,7 @@ try {
     g.celebrating = !!celebrate;
     g.layers.screens.replaceChildren(); g.screen = null; g.hud.show(true); g.hud.sync();
     await g.enterRoom(room, { wipe: false });
-  }, [args.room || 'welcome-hall', args.state ? JSON.parse(args.state) : {}, !!args.celebrate]);
+  }, [args.room || (args.level === 'sunny-zoo' ? 'zoo-square' : 'welcome-hall'), args.state ? JSON.parse(args.state) : {}, !!args.celebrate]);
   const pause = Number(args.wait || 800);
   const settle = async () => {
     for (let i = 0; i < 100; i++) {
