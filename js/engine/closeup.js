@@ -11,6 +11,28 @@ export function initCloseups(game) {
   const layer = game.layers.closeup;
   game.closeup = null;
 
+  // While a close-up is open the room behind it stands still, so that the puzzle
+  // gets the whole frame rate. CSS animations stop with the "paused" class; script
+  // animations (Web Animations) are paused here and set going again on close.
+  let held = [];
+  function holdRoom(on) {
+    game.depthHost.classList.toggle('paused', on);
+    game.svg.room.classList.toggle('paused', on);
+    try {
+      if (on) {
+        const css = window.CSSAnimation;
+        held = document.getAnimations().filter(a => {
+          const t = a.effect && a.effect.target;
+          return t && a.playState === 'running' && !(css && a instanceof css) && (game.depthHost.contains(t) || game.svg.room.contains(t));
+        });
+        held.forEach(a => a.pause());
+      } else {
+        held.forEach(a => { if (a.playState === 'paused') a.play(); });
+        held = [];
+      }
+    } catch { held = []; }
+  }
+
   game.openCloseup = (id, arg) => {
     game.closeCloseup();
     if (game.selected) game.select(null, true);
@@ -31,6 +53,7 @@ export function initCloseups(game) {
     api.sync?.();
     game.audio.setCloseup(true);
     game.sfx.swoosh();
+    holdRoom(true);
   };
 
   game.closeCloseup = () => {
@@ -38,6 +61,7 @@ export function initCloseups(game) {
     const c = game.closeup;
     game.closeup = null;
     clear(layer);
+    holdRoom(false);
     c.api.onClose?.();
     game.audio.setCloseup(false);
   };

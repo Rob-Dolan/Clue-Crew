@@ -67,9 +67,9 @@ export function maze(game, g, panel) {
   const baoIn = el('g', null, bao);
   game.icon(baoIn, 'bao', 0, -2, 0.8);
 
-  let moving = false;
+  let done = false;          // Bao has reached the gate: no more taps
   function tapTile(c, r) {
-    if (moving) return;
+    if (done) return;
     const what = blocker(m, c, r);
     if (what === 'puddle') {
       if (game.count('plank') > 0) {
@@ -98,8 +98,7 @@ export function maze(game, g, panel) {
       return;
     }
     if (!nextTo(m, c, r)) { game.sfx.bloop(); flash(baoIn, 'wobble', 400); return; }
-    // one hop
-    moving = true;
+    // one hop. A tap during a hop counts too: he simply hops on from where he is going.
     const from = mid(m.c, m.r), to = mid(c, r);
     m.c = c; m.r = r;
     game.sfx.fun('boing');
@@ -108,16 +107,15 @@ export function maze(game, g, panel) {
       { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` },
       { transform: `translate(${(from.x - to.x) / 2}px, ${(from.y - to.y) / 2 - 22}px)`, offset: 0.5 },
       { transform: 'translate(0px, 0px)' },
-    ], { duration: 240, easing: 'ease-out', fill: 'none' }).then(() => {
-      moving = false;
-      if (atExit(m)) finish();
-    });
+    ], { duration: 240, easing: 'ease-out', fill: 'none' });
+    if (atExit(m)) finish();
   }
   function finish() {
-    moving = true;
+    if (done) return;
+    done = true;
     return game.run(async () => {
       game.sfx.twinkle();
-      await wait(500);
+      await wait(700);
       game.closeCloseup();
       await game.rescue('bao');
     });

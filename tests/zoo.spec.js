@@ -164,7 +164,6 @@ async function step9_snacks(page) {
 async function hop(page, sq) {
   await tapUi(page, 'maze-' + sq);
   await waitFor(page, at => { const m = window.__clue.status().puzzles.maze; return `${m.c}-${m.r}` === at; }, sq, `Bao hops to ${sq}`);
-  await page.waitForTimeout(260);                               // the hop finishes
 }
 
 async function openMaze(page) {
