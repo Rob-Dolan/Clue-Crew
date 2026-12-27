@@ -231,11 +231,11 @@ export function initAudio(game) {
     // a song bell: n is 0 to 4, low to high (C, E, G, A, C)
     note: (n = 0) => effect('note' + n, (t, d) => { bellTone(t, d, [523.25, 659.25, 783.99, 880, 1046.5][n] || 523.25, 0.9, 0.34); return 0.95; }),
     // little elephant trumpet
-    toot: () => effect('toot', (t, d) => { const lp = lowpass(d, 1700, 3); const o = held('sawtooth', 330, t, 0.42, lp, 0.2, 0.03, 0.1); o.frequency.exponentialRampToValueAtTime(620, t + 0.16); o.frequency.exponentialRampToValueAtTime(520, t + 0.4); return 0.45; }),
+    toot: () => effect('toot', (t, d) => { const lp = lowpass(d, 1700, 3); const o = held('sawtooth', 330, t, 0.42, lp, 0.3, 0.03, 0.1); o.frequency.exponentialRampToValueAtTime(620, t + 0.16); o.frequency.exponentialRampToValueAtTime(520, t + 0.4); return 0.45; }),
     moo: () => effect('moo', (t, d) => { const lp = lowpass(d, 700, 2); const o = held('sawtooth', 150, t, 0.6, lp, 0.3, 0.08, 0.2); o.frequency.exponentialRampToValueAtTime(118, t + 0.55); return 0.62; }),
     baa: (f = 420) => effect('baa', (t, d) => {
       const lp = lowpass(d, 1500, 1.5);
-      const o = held('sawtooth', f, t, 0.42, lp, 0.2, 0.03, 0.12);
+      const o = held('sawtooth', f, t, 0.42, lp, 0.34, 0.03, 0.12);
       const lfo = ctx.createOscillator(), lg = ctx.createGain();
       lfo.frequency.value = 17; lg.gain.value = f * 0.07; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t + 0.5);
       return 0.45;
@@ -243,28 +243,28 @@ export function initAudio(game) {
     maa: () => sfx.baa(560),
     neigh: () => effect('neigh', (t, d) => {
       const lp = lowpass(d, 2200, 1.5);
-      const o = held('sawtooth', 950, t, 0.55, lp, 0.17, 0.02, 0.15);
+      const o = held('sawtooth', 950, t, 0.55, lp, 0.3, 0.02, 0.15);
       o.frequency.exponentialRampToValueAtTime(420, t + 0.5);
       const lfo = ctx.createOscillator(), lg = ctx.createGain();
       lfo.frequency.value = 13; lg.gain.value = 60; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t + 0.6);
       return 0.58;
     }),
-    squawk: () => effect('squawk', (t, d) => { const lp = lowpass(d, 3000, 2); [0, 0.14].forEach(dt => { held('square', 1250, t + dt, 0.1, lp, 0.14, 0.01, 0.04).frequency.exponentialRampToValueAtTime(820, t + dt + 0.1); }); return 0.28; }),
+    squawk: () => effect('squawk', (t, d) => { const lp = lowpass(d, 3000, 2); [0, 0.14].forEach(dt => { held('square', 1250, t + dt, 0.1, lp, 0.26, 0.01, 0.04).frequency.exponentialRampToValueAtTime(820, t + dt + 0.1); }); return 0.28; }),
     chatter: () => effect('chatter', (t, d) => { for (let i = 0; i < 5; i++) blip(t + i * 0.055, d, 700 + ((i * 173) % 420), 1150 + ((i * 97) % 300), 0.045, 0.24); return 0.32; }),
     // popcorn popping
     pop: () => effect('pop', (t, d) => { [0, 0.07, 0.11, 0.19].forEach((dt, i) => { noise(t + dt, 0.02, d, 0.3, 'bandpass', 1500 + i * 420, 2); blip(t + dt, d, 620 + i * 90, 300, 0.035, 0.22); }); return 0.26; }),
     // train whistle: two soft notes together
     whistle: () => effect('whistle', (t, d) => { held('sine', 784, t, 0.5, d, 0.16, 0.04, 0.15); held('sine', 988, t, 0.5, d, 0.13, 0.04, 0.15); noise(t, 0.5, d, 0.03, 'bandpass', 2400, 1, 0, 0.05); return 0.55; }),
-    chug: () => effect('chug', (t, d) => { [0, 0.16, 0.32, 0.48].forEach(dt => noise(t + dt, 0.09, d, 0.3, 'lowpass', 520, 1, 0, 0.012)); return 0.6; }),
+    chug: () => effect('chug', (t, d) => { [0, 0.16, 0.32, 0.48].forEach(dt => noise(t + dt, 0.09, d, 1.2, 'lowpass', 620, 1, 0, 0.012)); return 0.6; }),
     // hose spray
     spray: () => effect('spray', (t, d) => { noise(t, 0.5, d, 0.2, 'highpass', 2600, 0.7, 0, 0.06); return 0.52; }),
-    scrub: () => effect('scrub', (t, d) => { [0, 0.11, 0.22].forEach((dt, i) => noise(t + dt, 0.09, d, 0.26, 'bandpass', i % 2 ? 1500 : 2300, 1.2, 0, 0.02)); return 0.34; }),
+    scrub: () => effect('scrub', (t, d) => { [0, 0.11, 0.22].forEach((dt, i) => noise(t + dt, 0.09, d, 0.55, 'bandpass', i % 2 ? 1500 : 2300, 1.2, 0, 0.02)); return 0.34; }),
     // soap slips away: slide whistle down then up
     slip: () => effect('slip', (t, d) => { const o = osc('sine', 950, t, 0.36, d, 0.26, 0.01, 380, 0.16); o.frequency.exponentialRampToValueAtTime(1250, t + 0.34); return 0.38; }),
     thud: () => effect('thud', (t, d) => { osc('sine', 170, t, 0.16, d, 0.5, 0.004, 70, 0.14); noise(t, 0.03, d, 0.14, 'lowpass', 700); return 0.18; }),
-    flutter: () => effect('flutter', (t, d) => { for (let i = 0; i < 5; i++) noise(t + i * 0.05, 0.03, d, 0.18, 'bandpass', 1800 + (i % 2) * 900, 1.5, 0, 0.008); return 0.3; }),
+    flutter: () => effect('flutter', (t, d) => { for (let i = 0; i < 5; i++) noise(t + i * 0.05, 0.03, d, 0.6, 'bandpass', 1800 + (i % 2) * 900, 1.5, 0, 0.008); return 0.3; }),
     // a gust of wind
-    gust: () => effect('gust', (t, d) => { const s2 = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s2.buffer = noiseBuf; s2.loop = true; fl.type = 'bandpass'; fl.Q.value = 1.2; fl.frequency.setValueAtTime(300, t); fl.frequency.exponentialRampToValueAtTime(950, t + 0.45); fl.frequency.exponentialRampToValueAtTime(320, t + 1); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.3, t + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.05); s2.connect(fl); fl.connect(g); g.connect(d); s2.start(t); s2.stop(t + 1.1); return 1.1; }),
+    gust: () => effect('gust', (t, d) => { const s2 = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s2.buffer = noiseBuf; s2.loop = true; fl.type = 'bandpass'; fl.Q.value = 1.2; fl.frequency.setValueAtTime(300, t); fl.frequency.exponentialRampToValueAtTime(950, t + 0.45); fl.frequency.exponentialRampToValueAtTime(320, t + 1); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.75, t + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.05); s2.connect(fl); fl.connect(g); g.connect(d); s2.start(t); s2.stop(t + 1.1); return 1.1; }),
     // notable find: a one-second sparkle, harp sweep upward with celesta
     find: () => effect('find', (t, d) => {
       ['D4', 'F#4', 'A4', 'D5', 'F#5', 'A5', 'D6'].forEach((n, i) => voice.harp(t + i * 0.07, freq(n), 0.5, 0.75, d));
