@@ -108,18 +108,22 @@ export function maze(game, g, panel) {
       { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` },
       { transform: `translate(${(from.x - to.x) / 2}px, ${(from.y - to.y) / 2 - 22}px)`, offset: 0.5 },
       { transform: 'translate(0px, 0px)' },
-    ], { duration: 240, easing: 'ease-out', fill: 'none' }).then(async () => {
+    ], { duration: 240, easing: 'ease-out', fill: 'none' }).then(() => {
       moving = false;
-      if (!atExit(m)) return;
-      moving = true;
-      await game.run(async () => {
-        game.sfx.twinkle();
-        await wait(500);
-        game.closeCloseup();
-        await game.rescue('bao');
-      });
+      if (atExit(m)) finish();
     });
   }
+  function finish() {
+    moving = true;
+    return game.run(async () => {
+      game.sfx.twinkle();
+      await wait(500);
+      game.closeCloseup();
+      await game.rescue('bao');
+    });
+  }
+  // Bao reached the gate just as the game was closed: he goes home now
+  if (atExit(m) && !game.isHome('bao')) finish();
 
   return {
     sync() {

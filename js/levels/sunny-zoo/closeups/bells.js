@@ -59,6 +59,9 @@ export function bells(game, g, panel) {
     s.puzzles.song.push(i);
     game.commit();
     if (s.puzzles.song.length < SONG.length) return;
+    check();
+  }
+  function check() {
     checking = true;
     game.run(async () => {
       await wait(450);
@@ -74,6 +77,9 @@ export function bells(game, g, panel) {
       }
     });
   }
+
+  // a full row left from a game that was closed mid-check is checked now
+  if (s.puzzles.song.length >= SONG.length) check();
 
   return {
     sync() {

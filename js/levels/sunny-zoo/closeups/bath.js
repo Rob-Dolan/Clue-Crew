@@ -91,16 +91,19 @@ export function bath(game, g, panel) {
     b.taps++;
     if (b.taps >= BATH.taps) { b.taps = 0; b.stage++; b.tool = null; game.sfx.useOk(); }
     game.commit();
-    if (b.stage >= BATH.steps.length) {
-      busy = true;
-      game.run(async () => {
-        game.sfx.twinkle();
-        await wait(900);
-        game.closeCloseup();
-        await game.rescue('peanut');
-      });
-    }
+    if (b.stage >= BATH.steps.length) finish();
   }
+  function finish() {
+    busy = true;
+    game.run(async () => {
+      game.sfx.twinkle();
+      await wait(900);
+      game.closeCloseup();
+      await game.rescue('peanut');
+    });
+  }
+  // a bath that was finished just as the game was closed ends now
+  if (b.stage >= BATH.steps.length && !game.isHome('peanut')) finish();
 
   function drawPeanut() {
     while (look.firstChild) look.removeChild(look.firstChild);
