@@ -14,11 +14,12 @@ export function initMap(game) {
     clear(layer);
     const s = game.state;
     const root = el('g', { 'data-overlay': 'map' }, layer);
-    const back = el('rect', { width: W, height: H, fill: '#0d2459' }, root);
+    const mc = game.theme.map;
+    const back = el('rect', { width: W, height: H, fill: mc.back }, root);
     game.tap(back, () => {});
     // floor-plan paper
-    R(root, 20, 20, W - 40, H - 40, '#1c3f8a', { rx: 30, 'stroke-width': 5 });
-    el('path', { d: 'M60,60 H964 M60,708 H964', stroke: '#3a63b8', 'stroke-width': 3, 'stroke-dasharray': '4 12', fill: 'none' }, root);
+    R(root, 20, 20, W - 40, H - 40, mc.paper, { rx: 30, 'stroke-width': 5 });
+    el('path', { d: 'M60,60 H964 M60,708 H964', stroke: mc.line, 'stroke-width': 3, 'stroke-dasharray': '4 12', fill: 'none' }, root);
 
     const rows = level.map.length, cols = level.map[0].length;
     const gx = 22, gy = 20, x0 = 46, y0 = 100;
@@ -28,8 +29,8 @@ export function initMap(game) {
     // corridors between the rooms
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const cx = x0 + c * (tw + gx) + tw / 2, cy = y0 + r * (th + gy) + th / 2;
-      if (c < cols - 1) el('rect', { x: cx, y: cy - 16, width: tw + gx, height: 32, fill: '#2f58ad' }, root);
-      if (r < rows - 1) el('rect', { x: cx - 16, y: cy, width: 32, height: th + gy, fill: '#2f58ad' }, root);
+      if (c < cols - 1) el('rect', { x: cx, y: cy - 16, width: tw + gx, height: 32, fill: mc.path }, root);
+      if (r < rows - 1) el('rect', { x: cx - 16, y: cy, width: 32, height: th + gy, fill: mc.path }, root);
     }
 
     level.map.forEach((row, r) => row.forEach((id, c) => {

@@ -15,10 +15,13 @@ export function initNotebook(game) {
     R(parent, -s, -s, size, size, '#ffffff', { rx: size * 0.14, 'stroke-width': big ? 5 : 3 });
     el('rect', { x: -s + 7, y: -s + 7, width: size - 14, height: size - 14, rx: size * 0.1, fill: entry.tint || '#dff3ff' }, parent);
     game.icon(parent, entry.icon, big ? 0 : -4, -size * 0.1, size / (big ? 150 : 135));
-    const r = size * (big ? 0.15 : 0.19);
-    C(parent, s - r * 0.9, -s + r * 0.9, r, UI.gold);
-    label(parent, String(entry.num), s - r * 0.9, -s + r * 0.9 + r * 0.42, r * 1.25);
-    if (big) label(parent, `${entry.name} ${entry.num}`, 0, s - 22, 36);
+    const numbered = entry.num != null;          // a sticker may carry a number (a clue) or just a name
+    if (numbered) {
+      const r = size * (big ? 0.15 : 0.19);
+      C(parent, s - r * 0.9, -s + r * 0.9, r, UI.gold);
+      label(parent, String(entry.num), s - r * 0.9, -s + r * 0.9 + r * 0.42, r * 1.25);
+    }
+    if (big) label(parent, numbered ? `${entry.name} ${entry.num}` : entry.name, 0, s - 22, 36);
     else label(parent, entry.name, 0, s - 9, 15);
   }
 

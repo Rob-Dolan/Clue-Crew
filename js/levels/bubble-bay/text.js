@@ -5,6 +5,7 @@ export const T = {
   ui: {
     title: 'Clue Crew',
     level: 'Lights Out at Bubble Bay',
+    short: 'Bubble Bay',
     play: 'Play',
     cont: 'Continue',
     newGame: 'New Game',

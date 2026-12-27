@@ -73,7 +73,8 @@ export const tapUi = (page, name) => tapSelector(page, `#ui-svg [data-ui="${name
 export const tapItem = (page, id) => tapSelector(page, `#ui-svg [data-item="${id}"]`, `bag item "${id}"`);
 
 export async function waitFor(page, fn, arg, message) {
-  await expect.poll(() => page.evaluate(fn, arg), { message, timeout: 20_000, intervals: [50, 100, 200] }).toBeTruthy();
+  // a page that is loading again (level switch, reload) simply counts as "not yet"
+  await expect.poll(() => page.evaluate(fn, arg).catch(() => false), { message, timeout: 20_000, intervals: [50, 100, 200] }).toBeTruthy();
 }
 
 /** Every room change goes through the Map button. */
@@ -85,22 +86,30 @@ export async function goTo(page, room) {
   await page.waitForTimeout(100);
 }
 
-/** From the title screen to the Welcome Hall with a new save. */
-export async function newGame(page, { fresh = true } = {}) {
-  await page.goto('/index.html');
-  if (fresh) {
-    await page.evaluate(() => window.localStorage.clear());
-    await page.reload();
-  }
-  await waitFor(page, () => window.__clue && window.__clue.screen === 'title', null, 'the title screen shows');
-  await expect(page.locator('#ui-svg [data-ui="play"]')).toHaveCount(1);
-  await tapUi(page, 'play');
+/** The address of a level: level 1 is the plain page, any other is picked with ?level=. */
+export const levelUrl = level => (level ? `/index.html?level=${level}` : '/index.html');
+
+/** Tap through the three intro panels. */
+export async function passIntro(page) {
   for (let i = 0; i < 3; i++) {
     await waitFor(page, n => !!document.querySelector(`[data-screen="intro"][data-panel="${n}"]`), i, `intro panel ${i + 1} shows`);
     await page.waitForTimeout(300);
     await tapUi(page, 'intro-next');
   }
-  await waitFor(page, () => window.__clue.status().room === 'welcome-hall' && window.__clue.screen === null, null, 'the game starts in the Welcome Hall');
+}
+
+/** From the title screen to the level's first room with a new save. */
+export async function newGame(page, { fresh = true, level = null, startRoom = 'welcome-hall' } = {}) {
+  await page.goto(levelUrl(level));
+  if (fresh) {
+    await page.evaluate(() => window.localStorage.clear());
+    await page.goto(levelUrl(level));
+  }
+  await waitFor(page, () => window.__clue && window.__clue.screen === 'title', null, 'the title screen shows');
+  await expect(page.locator('#ui-svg [data-ui="play"]')).toHaveCount(1);
+  await tapUi(page, 'play');
+  await passIntro(page);
+  await waitFor(page, r => window.__clue.status().room === r && window.__clue.screen === null, startRoom, `the game starts in ${startRoom}`);
 }
 
 export async function soundOff(page) {

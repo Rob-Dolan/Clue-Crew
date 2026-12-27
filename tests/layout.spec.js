@@ -5,41 +5,71 @@ import { test, expect } from '@playwright/test';
 import { watchErrors, waitFor } from './helpers.js';
 
 const SIZES = [[1024, 768], [1180, 820], [1366, 1024]];
-const ROOMS = ['welcome-hall', 'shark-bay', 'jelly-glow', 'fish-kitchen', 'penguin-beach', 'reef-tunnel', 'pump-room', 'touch-pool', 'gift-shop'];
-
-// Room states that between them show every tappable thing.
-const STATES = [
-  { name: 'start', state: {} },
+// One entry per level: its rooms, and room states that between them show every tappable thing.
+const LEVELS = [
   {
-    name: 'opened',
-    state: {
-      flags: { drawerOpen: true, apronMoved: true, coolOpen: true, ballRolled: true, bucketOpen: true, metOtto: true, tray: 2, 'cut-0': true, 'cut-1': true, shellUncovered: true, rackMoved: true },
-    },
+    name: 'Bubble Bay',
+    url: '/index.html',
+    rooms: ['welcome-hall', 'shark-bay', 'jelly-glow', 'fish-kitchen', 'penguin-beach', 'reef-tunnel', 'pump-room', 'touch-pool', 'gift-shop'],
+    base: { metMarina: true, ottoKnocked: true },
+    minSeen: 70,
+    speaker: { room: 'pump-room', who: 'mo', line: T => T.mo[1] },
+    states: [
+      { name: 'start', state: {} },
+      {
+        name: 'opened',
+        state: {
+          flags: { drawerOpen: true, apronMoved: true, coolOpen: true, ballRolled: true, bucketOpen: true, metOtto: true, tray: 2, 'cut-0': true, 'cut-1': true, shellUncovered: true, rackMoved: true },
+        },
+      },
+      {
+        name: 'late',
+        state: {
+          flags: { drawerOpen: true, apronMoved: true, coolOpen: true, ballRolled: true, bucketOpen: true, metOtto: true, shellUncovered: true, shellTaken: true, crabMoved: true, rackMoved: true, pipesDone: true },
+          notebook: ['shadow-card', 'lunch-card'],
+        },
+      },
+    ],
   },
   {
-    name: 'late',
-    state: {
-      flags: { drawerOpen: true, apronMoved: true, coolOpen: true, ballRolled: true, bucketOpen: true, metOtto: true, shellUncovered: true, shellTaken: true, crabMoved: true, rackMoved: true, pipesDone: true },
-      notebook: ['shadow-card', 'lunch-card'],
-    },
+    name: 'Sunny Hill Zoo',
+    url: '/index.html?level=sunny-zoo',
+    rooms: ['zoo-square', 'giraffe-lookout', 'monkey-island', 'panda-garden', 'elephant-splash', 'train-stop', 'little-farm', 'snack-shack', 'animal-doctor'],
+    base: { metZara: true },
+    minSeen: 60,
+    speaker: { room: 'zoo-square', who: 'zara', line: T => T.zara.song[2] },
+    states: [
+      { name: 'start', state: {} },
+      { name: 'half way', state: { flags: { basket: 1, shakes: 3, bananaDown: true, cars: 1, slips: 1, door1: true, door2: true, door3: true, turns: 3, popped: true, sawMaze: true } } },
+      { name: 'opened', state: { flags: { basket: 2, cardDown: true, shakes: 3, bananaDown: true, bananaTaken: true, monkeyFed: true, cars: 3, trainDone: true, slips: 2, door1: true, door2: true, door3: true, brushTaken: true, turns: 3, popped: true, popcornTaken: true, sawMaze: true } } },
+      {
+        name: 'all home',
+        state: {
+          flags: { basket: 2, cardDown: true, shakes: 3, bananaDown: true, bananaTaken: true, monkeyFed: true, cars: 3, trainDone: true, plankTaken: true, slips: 2, soapTaken: true, door1: true, door2: true, door3: true, brushTaken: true, turns: 3, popped: true, popcornTaken: true, sawMaze: true },
+          notebook: ['song-a', 'song-b'],
+          rescued: ['kiki', 'peanut', 'bao'],
+        },
+      },
+    ],
   },
 ];
 
-async function boot(page, state, room) {
-  await page.evaluate(async ([extra, roomId]) => {
+async function boot(page, state, room, base = {}) {
+  await page.evaluate(async ([extra, roomId, baseFlags]) => {
     const g = window.__clue;
     const { newState } = await import('./js/engine/state.js');
     const s = newState(g.level);
     s.started = true;
-    Object.assign(s.flags, { metMarina: true, ottoKnocked: true }, extra.flags || {});
+    Object.assign(s.flags, baseFlags, extra.flags || {});
     if (extra.notebook) s.notebook.push(...extra.notebook);
+    if (extra.rescued) s.rescued.push(...extra.rescued);
     g.state = s;
     g.layers.screens.replaceChildren();
     g.screen = null;
     g.hud.show(true);
     g.hud.sync();
     await g.enterRoom(roomId, { wipe: false });
-  }, [state, room]);
+  }, [state, room, base]);
   await waitFor(page, () => !window.__clue.status().busy, null, 'the room settles');
 }
 
@@ -63,12 +93,12 @@ const measure = page => page.evaluate(() => {
   return out;
 });
 
-for (const [w, h] of SIZES) {
-  test.describe(`${w} x ${h}`, () => {
+for (const L of LEVELS) for (const [w, h] of SIZES) {
+  test.describe(`${L.name}, ${w} x ${h}`, () => {
     test.use({ viewport: { width: w, height: h } });
 
     test('the stage fits the screen at 4:3, centred, with nothing clipped', async ({ page }) => {
-      await page.goto('/index.html');
+      await page.goto(L.url);
       await waitFor(page, () => window.__clue && window.__clue.screen === 'title', null, 'the title screen shows');
       const box = await page.evaluate(() => { const r = document.getElementById('stage').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
       expect(box.w / box.h).toBeCloseTo(4 / 3, 1);
@@ -88,12 +118,12 @@ for (const [w, h] of SIZES) {
     test('every tappable thing is at least 64 units, on screen, clear of the HUD and reachable', async ({ page }) => {
       test.setTimeout(240_000);
       const errors = watchErrors(page);
-      await page.goto('/index.html');
+      await page.goto(L.url);
       await waitFor(page, () => window.__clue && window.__clue.screen === 'title', null, 'the title screen shows');
       const seen = new Set();
-      for (const { name, state } of STATES) {
-        for (const room of ROOMS) {
-          await boot(page, state, room);
+      for (const { name, state } of L.states) {
+        for (const room of L.rooms) {
+          await boot(page, state, room, L.base);
           await page.waitForTimeout(150);
           for (const o of await measure(page)) {
             const where = `${room} (${name}) "${o.id}"`;
@@ -120,15 +150,15 @@ for (const [w, h] of SIZES) {
           }
         }
       }
-      expect(seen.size).toBeGreaterThan(70);
+      expect(seen.size).toBeGreaterThan(L.minSeen);
       expect(errors).toEqual([]);
     });
 
     test('bubble text is at least 28 units high and stays on screen', async ({ page }) => {
-      await page.goto('/index.html');
+      await page.goto(L.url);
       await waitFor(page, () => window.__clue && window.__clue.screen === 'title', null, 'the title screen shows');
-      await boot(page, {}, 'pump-room');
-      await page.evaluate(() => { window.__clue.run(() => window.__clue.say('mo', window.__clue.T.mo[1])); });
+      await boot(page, {}, L.speaker.room, L.base);
+      await page.evaluate(([who, fn]) => { const g = window.__clue; g.run(() => g.say(who, (0, eval)(fn)(g.T))); }, [L.speaker.who, String(L.speaker.line)]);
       await waitFor(page, () => window.__clue.status().bubble, null, 'a bubble shows');
       const info = await page.evaluate(() => {
         const host = document.getElementById('stage').getBoundingClientRect();

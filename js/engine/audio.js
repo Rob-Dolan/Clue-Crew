@@ -29,11 +29,12 @@ const MIX = {
 
 export function initAudio(game) {
   const tune = game.level.tune || null;
-  let ctx = null, master = null, sfxBus = null, musicBus = null, ambBus = null, rainGain = null;
+  const zoo = game.theme.ambience === 'zoo';   // birdsong and wind in place of bubbling and rain
+  let ctx = null, master = null, sfxBus = null, musicBus = null, ambBus = null, rainGain = null, windGain = null;
   let noiseBuf = null, meter = null;
   const inst = {};                 // instrument name -> gain node
   let unlocked = false, failed = false;
-  let baseMode = 'room', closeup = false, bright = false, rain = 0;
+  let baseMode = 'room', closeup = false, bright = false, rain = 0, wind = 0;
   let timer = 0, loopStart = 0, stepIdx = 0, events = null, loopSteps = 0;
   const active = [];               // effects now sounding
 
@@ -226,6 +227,44 @@ export function initAudio(game) {
     }),
     // lightning: a soft distant rumble, never a loud crack
     rumble: () => effect('rumble', (t, d) => { noise(t, 1.7, d, 0.5, 'lowpass', 130, 0.8, 70, 0.35); osc('sine', 58, t + 0.1, 1.3, d, 0.2, 0.4); return 1.8; }),
+    // ---- zoo sounds ----
+    // a song bell: n is 0 to 4, low to high (C, E, G, A, C)
+    note: (n = 0) => effect('note' + n, (t, d) => { bellTone(t, d, [523.25, 659.25, 783.99, 880, 1046.5][n] || 523.25, 0.9, 0.34); return 0.95; }),
+    // little elephant trumpet
+    toot: () => effect('toot', (t, d) => { const lp = lowpass(d, 1700, 3); const o = held('sawtooth', 330, t, 0.42, lp, 0.2, 0.03, 0.1); o.frequency.exponentialRampToValueAtTime(620, t + 0.16); o.frequency.exponentialRampToValueAtTime(520, t + 0.4); return 0.45; }),
+    moo: () => effect('moo', (t, d) => { const lp = lowpass(d, 700, 2); const o = held('sawtooth', 150, t, 0.6, lp, 0.3, 0.08, 0.2); o.frequency.exponentialRampToValueAtTime(118, t + 0.55); return 0.62; }),
+    baa: (f = 420) => effect('baa', (t, d) => {
+      const lp = lowpass(d, 1500, 1.5);
+      const o = held('sawtooth', f, t, 0.42, lp, 0.2, 0.03, 0.12);
+      const lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lfo.frequency.value = 17; lg.gain.value = f * 0.07; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t + 0.5);
+      return 0.45;
+    }),
+    maa: () => sfx.baa(560),
+    neigh: () => effect('neigh', (t, d) => {
+      const lp = lowpass(d, 2200, 1.5);
+      const o = held('sawtooth', 950, t, 0.55, lp, 0.17, 0.02, 0.15);
+      o.frequency.exponentialRampToValueAtTime(420, t + 0.5);
+      const lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lfo.frequency.value = 13; lg.gain.value = 60; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t + 0.6);
+      return 0.58;
+    }),
+    squawk: () => effect('squawk', (t, d) => { const lp = lowpass(d, 3000, 2); [0, 0.14].forEach(dt => { held('square', 1250, t + dt, 0.1, lp, 0.14, 0.01, 0.04).frequency.exponentialRampToValueAtTime(820, t + dt + 0.1); }); return 0.28; }),
+    chatter: () => effect('chatter', (t, d) => { for (let i = 0; i < 5; i++) blip(t + i * 0.055, d, 700 + ((i * 173) % 420), 1150 + ((i * 97) % 300), 0.045, 0.24); return 0.32; }),
+    // popcorn popping
+    pop: () => effect('pop', (t, d) => { [0, 0.07, 0.11, 0.19].forEach((dt, i) => { noise(t + dt, 0.02, d, 0.3, 'bandpass', 1500 + i * 420, 2); blip(t + dt, d, 620 + i * 90, 300, 0.035, 0.22); }); return 0.26; }),
+    // train whistle: two soft notes together
+    whistle: () => effect('whistle', (t, d) => { held('sine', 784, t, 0.5, d, 0.16, 0.04, 0.15); held('sine', 988, t, 0.5, d, 0.13, 0.04, 0.15); noise(t, 0.5, d, 0.03, 'bandpass', 2400, 1, 0, 0.05); return 0.55; }),
+    chug: () => effect('chug', (t, d) => { [0, 0.16, 0.32, 0.48].forEach(dt => noise(t + dt, 0.09, d, 0.3, 'lowpass', 520, 1, 0, 0.012)); return 0.6; }),
+    // hose spray
+    spray: () => effect('spray', (t, d) => { noise(t, 0.5, d, 0.2, 'highpass', 2600, 0.7, 0, 0.06); return 0.52; }),
+    scrub: () => effect('scrub', (t, d) => { [0, 0.11, 0.22].forEach((dt, i) => noise(t + dt, 0.09, d, 0.26, 'bandpass', i % 2 ? 1500 : 2300, 1.2, 0, 0.02)); return 0.34; }),
+    // soap slips away: slide whistle down then up
+    slip: () => effect('slip', (t, d) => { const o = osc('sine', 950, t, 0.36, d, 0.26, 0.01, 380, 0.16); o.frequency.exponentialRampToValueAtTime(1250, t + 0.34); return 0.38; }),
+    thud: () => effect('thud', (t, d) => { osc('sine', 170, t, 0.16, d, 0.5, 0.004, 70, 0.14); noise(t, 0.03, d, 0.14, 'lowpass', 700); return 0.18; }),
+    flutter: () => effect('flutter', (t, d) => { for (let i = 0; i < 5; i++) noise(t + i * 0.05, 0.03, d, 0.18, 'bandpass', 1800 + (i % 2) * 900, 1.5, 0, 0.008); return 0.3; }),
+    // a gust of wind
+    gust: () => effect('gust', (t, d) => { const s2 = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s2.buffer = noiseBuf; s2.loop = true; fl.type = 'bandpass'; fl.Q.value = 1.2; fl.frequency.setValueAtTime(300, t); fl.frequency.exponentialRampToValueAtTime(950, t + 0.45); fl.frequency.exponentialRampToValueAtTime(320, t + 1); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.3, t + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.05); s2.connect(fl); fl.connect(g); g.connect(d); s2.start(t); s2.stop(t + 1.1); return 1.1; }),
     // notable find: a one-second sparkle, harp sweep upward with celesta
     find: () => effect('find', (t, d) => {
       ['D4', 'F#4', 'A4', 'D5', 'F#5', 'A5', 'D6'].forEach((n, i) => voice.harp(t + i * 0.07, freq(n), 0.5, 0.75, d));
@@ -305,8 +344,15 @@ export function initAudio(game) {
         const notes = bright ? e.notes.split('+').map(toMajor).join('+') : e.notes;
         playNotes(e.name, notes, t, dur * 0.92, e.vel || 1, inst[e.name]);
       }
-      // underwater bubbling: a quiet bed of little bloops
-      if (stepIdx % 3 === 0 && Math.random() < 0.55) {
+      if (zoo) {
+        // birdsong: now and then a bird sings two or three quick notes
+        if (stepIdx % 4 === 0 && Math.random() < 0.3) {
+          const f = 2300 + Math.random() * 1500, up = Math.random() < 0.6 ? 1.22 : 0.84;
+          const n = 1 + Math.floor(Math.random() * 3), t0 = t + Math.random() * 0.2;
+          for (let i = 0; i < n; i++) blip(t0 + i * 0.11, ambBus, f * (1 + i * 0.04), f * up, 0.075, 0.3);
+        }
+      } else if (stepIdx % 3 === 0 && Math.random() < 0.55) {
+        // underwater bubbling: a quiet bed of little bloops
         const f = 180 + Math.random() * 380;
         blip(t + Math.random() * 0.2, ambBus, f, f * 1.6, 0.09, 0.5);
       }
@@ -323,6 +369,7 @@ export function initAudio(game) {
     musicBus.gain.setTargetAtTime(musicTarget(), t, 0.15);
     ambBus.gain.setTargetAtTime(settings().music ? 0.05 : 0, t, 0.3);
     rainGain.gain.setTargetAtTime(0.5 * rain, t, 0.5);
+    windGain.gain.setTargetAtTime(1.1 * wind, t, 0.6);
     sfxBus.gain.setTargetAtTime(settings().sounds ? SFX_LEVEL : 0, t, 0.05);
   }
 
@@ -354,6 +401,15 @@ export function initAudio(game) {
     const rs = ctx.createBufferSource(), rf = ctx.createBiquadFilter();
     rs.buffer = noiseBuf; rs.loop = true; rf.type = 'bandpass'; rf.frequency.value = 3800; rf.Q.value = 0.5;
     rs.connect(rf); rf.connect(rainGain); rs.start();
+    // wind bed (the zoo): low soft noise that swells and fades in slow gusts
+    windGain = ctx.createGain(); windGain.gain.value = 0; windGain.connect(ambBus);
+    const ws = ctx.createBufferSource(), wf = ctx.createBiquadFilter(), gust = ctx.createGain();
+    ws.buffer = noiseBuf; ws.loop = true; wf.type = 'bandpass'; wf.frequency.value = 430; wf.Q.value = 0.6;
+    gust.gain.value = 0.55;
+    const lfo = ctx.createOscillator(), depth = ctx.createGain();
+    lfo.frequency.value = 0.17; depth.gain.value = 0.4;
+    lfo.connect(depth); depth.connect(gust.gain); lfo.start();
+    ws.connect(wf); wf.connect(gust); gust.connect(windGain); ws.start();
     events = compile();
     loopStart = ctx.currentTime + 0.15;
     stepIdx = 0;
@@ -382,10 +438,11 @@ export function initAudio(game) {
     setCloseup(on) { closeup = !!on; applyMix(); },
     /** Called when the Music or Sounds toggle changes. */
     apply() { applyMix(); },
-    /** Rain in rooms that ask for it: `rain: true` is full level, a number (0 to 1) is that fraction of it. */
+    /** Rain or wind in rooms that ask for it: `rain: true` (or `wind: true`) is full level, a number (0 to 1) is that fraction of it. */
     setAmbience(room) {
-      const r = room ? room.rain : 0;
-      rain = r === true ? 1 : Math.max(0, Math.min(1, Number(r) || 0));
+      const amount = r => (r === true ? 1 : Math.max(0, Math.min(1, Number(r) || 0)));
+      rain = amount(room ? room.rain : 0);
+      wind = amount(room ? room.wind : 0);
       applyMix();
     },
     pause() { try { if (ctx && ctx.state === 'running') ctx.suspend(); } catch { /* ignore */ } },
@@ -400,7 +457,7 @@ export function initAudio(game) {
       return { peak, rms: Math.sqrt(sum / buf.length) };
     },
     /** For tests and debugging. */
-    info: () => ({ available: !!ctx && !failed, state: ctx ? ctx.state : 'none', mode: mode(), bright, rain, effects: active.map(a => a.name) }),
+    info: () => ({ available: !!ctx && !failed, state: ctx ? ctx.state : 'none', mode: mode(), bright, rain, wind, effects: active.map(a => a.name) }),
   };
 
   // Pause all audio when the page is hidden and resume it on return.

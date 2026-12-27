@@ -1,9 +1,10 @@
-// Full-screen moments: title, intro panels, the ending caption, the Sound panel
-// and the bubble-wipe between rooms.
+// Full-screen moments: title (with the level picker), intro panels, the ending
+// caption, the Sound panel and the wipe between rooms.
 
 import { el, clear, label, tween, wait, textWidth, W, H } from './svg.js';
 import { UI, OUT, INK } from './art/palette.js';
-import { C, R, G, Ln, bubbles } from './art/kit.js';
+import { C, R, G, Ln } from './art/kit.js';
+import { themeOf } from './theme.js';
 import { drawPip, uiIcon } from './art/ui.js';
 import { loadState, hasProgress } from './state.js';
 
@@ -26,9 +27,30 @@ export function initScreens(game) {
     return grp;
   }
 
-  function seaBackdrop(parent) {
-    ['#0a1b4d', '#0e2a66', '#12397f', '#174a96', '#1d5cab'].forEach((c, i) => el('rect', { y: i * 154, width: W, height: 156, fill: c }, parent));
-    bubbles(parent, 40, 760, 940, 700, 12, 4);
+  const theme = game.theme;
+
+  /** One level's card on the title screen: its three friends and its short name. */
+  function levelCard(parent, lv, cx, cy, current) {
+    const w = 300, h = 178;
+    const th = themeOf(lv);
+    const grp = G(parent, cx, cy, current ? 1 : 0.9, { 'data-ui': 'level-' + lv.id, 'data-current': current ? '1' : '0' });
+    const inner = el('g', current ? null : { opacity: 0.82 }, grp);
+    R(inner, -w / 2, -h / 2, w, h, th.card, { rx: 26, 'stroke-width': current ? 7 : 4, stroke: current ? UI.gold : INK });
+    el('rect', { x: -w / 2 + 10, y: -h / 2 + 9, width: w - 20, height: 16, rx: 8, fill: '#fff', opacity: 0.22 }, inner);
+    lv.creatures.forEach((c, i) => {
+      const x = (i - (lv.creatures.length - 1) / 2) * 90;
+      C(inner, x, -24, 38, '#ffffff', { 'stroke-width': 3 });
+      const draw = lv.icons[c.icon];
+      if (draw) draw(G(inner, x, -23, 0.56));
+    });
+    label(inner, lv.text.ui.short || lv.text.ui.level, 0, 66, 30, { fill: '#fff', stroke: INK, strokeW: 6 });
+    const saved = loadState(lv);
+    if (saved && saved.ended) uiIcon(inner, 'star', w / 2 - 24, -h / 2 + 22, 0.8, { 'data-star': lv.id });
+    game.tap(grp, () => {
+      game.sfx.bloop();
+      if (!current) game.chooseLevel(lv.id);
+    });
+    return grp;
   }
 
   const screens = {
@@ -41,19 +63,22 @@ export function initScreens(game) {
       game.leaveRoom();
       clear(layer);
       const root = el('g', { 'data-screen': 'title' }, layer);
-      game.tap(el('rect', { width: W, height: H, fill: '#0a1b4d' }, root), () => {});
-      seaBackdrop(root);
+      game.tap(el('rect', { width: W, height: H, fill: theme.back }, root), () => {});
+      theme.backdrop(root, game);
       level.titleArt?.(game, root);
-      label(root, T.ui.title, 512, 214, 128, { fill: UI.gold, stroke: INK, strokeW: 14 });
-      label(root, T.ui.level, 512, 286, 44, { fill: '#ffffff', stroke: INK, strokeW: 8 });
-      const p = G(root, 512, 392, 1.5);
+      label(root, T.ui.title, 482, 136, 112, { fill: UI.gold, stroke: INK, strokeW: 14 });
+      const p = G(root, 842, 104, 1.1);
       drawPip(el('g', { class: 'bob' }, p));
+      // one card per level; the gold one is the level in play, a tap on another switches to it
+      const n = game.levels.length;
+      game.levels.forEach((lv, i) => levelCard(root, lv, 512 + (i - (n - 1) / 2) * 330, 282, lv === level));
+      label(root, T.ui.level, 512, 436, 42, { fill: '#ffffff', stroke: INK, strokeW: 8 });
       const saved = loadState(level);
       if (hasProgress(saved)) {
-        bigButton(root, 'continue', 512, 536, 440, 118, T.ui.cont, 'play', UI.green, () => game.continueGame(saved));
-        bigButton(root, 'new-game', 512, 672, 330, 84, T.ui.newGame, 'again', UI.sea, () => game.newGame());
+        bigButton(root, 'continue', 512, 536, 420, 108, T.ui.cont, 'play', UI.green, () => game.continueGame(saved));
+        bigButton(root, 'new-game', 512, 668, 330, 84, T.ui.newGame, 'again', UI.sea, () => game.newGame());
       } else {
-        bigButton(root, 'play', 512, 580, 400, 130, T.ui.play, 'play', UI.green, () => game.newGame());
+        bigButton(root, 'play', 512, 580, 400, 126, T.ui.play, 'play', UI.green, () => game.newGame());
       }
     },
 
@@ -63,7 +88,7 @@ export function initScreens(game) {
       for (let i = 0; i < level.intro.length; i++) {
         clear(layer);
         const root = el('g', { 'data-screen': 'intro', 'data-panel': i }, layer);
-        el('rect', { width: W, height: H, fill: '#0a1b4d' }, root);
+        el('rect', { width: W, height: H, fill: theme.back }, root);
         const pic = el('g', { class: 'popin' }, root);
         level.intro[i](game, pic);
         R(root, 62, 596, 900, 110, '#ffffff', { rx: 30, 'stroke-width': 5 });
@@ -88,7 +113,8 @@ export function initScreens(game) {
       try {
         await wait(500);
         game.closeCloseup();
-        await game.light.powerOn();      // the lights flicker on in the current room
+        if (theme.dark) await game.light.powerOn();      // the lights flicker on in the current room
+        else await game.run(() => level.endingFx?.(game));   // a daytime level plays its own moment
         s.ended = true;
         game.commit();
         await wait(900);
@@ -106,7 +132,7 @@ export function initScreens(game) {
       clear(layer);
       const root = el('g', { 'data-screen': 'ending' }, layer);
       const conf = el('g', null, root);
-      bubbles(conf, 30, 780, 960, 820, 22, 7);
+      theme.confetti(conf, game);
       const pop = el('g', { class: 'popin' }, root);
       game.tap(R(pop, 140, 574, 744, 180, '#ffffff', { rx: 34, 'stroke-width': 5 }), () => {});
       label(pop, T.ui.caseClosed, 512, 632, 42);
@@ -164,13 +190,14 @@ export function initScreens(game) {
     async wipe(swap) {
       const g = el('g', { 'data-wipe': '1' }, fx);
       const sheet = el('g', null, g);
-      el('rect', { x: -20, y: 0, width: W + 40, height: H + 80, fill: '#49b9e8' }, sheet);
+      const wc = theme.wipe;
+      el('rect', { x: -20, y: 0, width: W + 40, height: H + 80, fill: wc.main }, sheet);
       for (let i = 0; i < 12; i++) {
         const x = i * 94 + (i % 2) * 20;
-        el('circle', { cx: x, cy: 4, r: 62 + (i % 3) * 14, fill: '#49b9e8' }, sheet);
-        el('circle', { cx: x + 40, cy: H + 76, r: 62 + (i % 2) * 18, fill: '#49b9e8' }, sheet);
-        el('circle', { cx: 60 + i * 84, cy: 120 + ((i * 197) % 560), r: 16 + (i % 4) * 9, fill: '#8fdcf7', opacity: 0.8 }, sheet);
-        el('circle', { cx: 20 + i * 90, cy: 80 + ((i * 331) % 600), r: 8 + (i % 3) * 5, fill: '#d6f4ff', opacity: 0.8 }, sheet);
+        el('circle', { cx: x, cy: 4, r: 62 + (i % 3) * 14, fill: wc.main }, sheet);
+        el('circle', { cx: x + 40, cy: H + 76, r: 62 + (i % 2) * 18, fill: wc.main }, sheet);
+        el('circle', { cx: 60 + i * 84, cy: 120 + ((i * 197) % 560), r: 16 + (i % 4) * 9, fill: wc.mid, opacity: 0.8 }, sheet);
+        el('circle', { cx: 20 + i * 90, cy: 80 + ((i * 331) % 600), r: 8 + (i % 3) * 5, fill: wc.pale, opacity: 0.8 }, sheet);
       }
       game.sfx.swoosh();
       const far = H + 170;

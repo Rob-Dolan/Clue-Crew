@@ -1,7 +1,7 @@
 // Power-cut lighting. Rooms are drawn fully lit; this lays one dark blue sheet
 // over them with stepped pools of light cut out for lamps, glowing creatures and
 // Pip's headlamp. The sheet lives in its own SVG so the mask is painted once and
-// never redrawn while the room animates.
+// never redrawn while the room animates. A daytime level (theme.dark false) never shows it.
 
 import { el, clear, wait, W, H } from './svg.js';
 import { NIGHT } from './art/palette.js';
@@ -33,7 +33,7 @@ export function initLighting(game) {
     },
     /** Dark on or off. Off is the bright look used after the ending. */
     show(on) {
-      svg.style.display = on ? '' : 'none';
+      svg.style.display = on && game.theme.dark ? '' : 'none';
       svg.style.opacity = '';
     },
     /** A flash of lightning: the whole sheet thins for a moment. */

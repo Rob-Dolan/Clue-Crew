@@ -1,5 +1,6 @@
 // Clue Crew engine core. A level (rooms, text, puzzles, pictures) plugs into this;
-// nothing in js/engine knows about Bubble Bay.
+// nothing in js/engine knows about any one level. A level may carry a `theme`
+// (see theme.js) for the things that differ: dark rooms or daylight, colours, ambience.
 
 import { initStage } from './stage.js';
 import { initAudio } from './audio.js';
@@ -14,10 +15,14 @@ import { initRooms } from './rooms.js';
 import { initScreens } from './screens.js';
 import { newState, loadState, saveState } from './state.js';
 import { G } from './art/kit.js';
+import { themeOf } from './theme.js';
 
-export function createGame(level) {
+export function createGame(level, opts = {}) {
   const game = {
     level,
+    levels: opts.levels || [level],     // every level, for the picker on the title screen
+    chooseLevel: opts.choose || (() => {}),
+    theme: themeOf(level),
     T: level.text,
     state: null,        // the one game state object
     version: 0,         // goes up on every change; hints use it
