@@ -92,7 +92,9 @@ export function initScreens(game) {
         const pic = el('g', { class: 'popin' }, root);
         level.intro[i](game, pic);
         R(root, 62, 596, 900, 110, '#ffffff', { rx: 30, 'stroke-width': 5 });
-        label(root, T.intro[i], 480, 664, 40);
+        // the caption sits left of the Next button; a long one is set a little smaller to fit
+        const size = Math.max(30, Math.min(40, Math.floor(40 * 730 / Math.max(1, textWidth(T.intro[i], 40)))));
+        label(root, T.intro[i], size < 40 ? 458 : 480, 664 - (40 - size) * 0.3, size);
         const nx = G(root, 896, 651);
         C(nx, 0, 0, 40, UI.green, { 'stroke-width': 4 });
         uiIcon(el('g', { class: 'pulse-loop' }, nx), 'play', 0, 0, 0.7);

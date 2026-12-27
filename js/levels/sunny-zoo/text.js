@@ -16,8 +16,8 @@ export const T = {
   },
 
   intro: [
-    'The wind blows all night at Sunny Hill Zoo.',
-    'Whoosh! Three little friends are far from home.',
+    'A big wind blows at the zoo.',
+    'Whoosh! Three friends are lost.',
     'Zara needs the Clue Crew!',
   ],
 

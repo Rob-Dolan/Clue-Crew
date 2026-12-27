@@ -25,6 +25,15 @@ export function maze(game, g, panel) {
       for (const [dx, dy, rr] of [[26, 30, 20], [66, 26, 18], [48, 62, 22], [22, 72, 14], [76, 70, 15]]) el('circle', { cx: x + dx, cy: y + dy, r: rr, fill: (dx + c) % 2 ? '#6cc070' : '#5ab562' }, g);
     }
   }
+  // flowers in the dead ends, and paw prints where Bao has been wandering
+  for (const [c, r, col] of [[0, 0, '#ff8ac8'], [6, 0, '#ffc93c'], [0, 4, '#a86cf0'], [2, 0, '#ff8ac8'], [3, 4, '#ffc93c']]) {
+    const f = mid(c, r);
+    for (const [dx, dy] of [[-26, -22], [24, 20], [-18, 26]]) {
+      for (let i = 0; i < 5; i++) { const a = i * 72 * Math.PI / 180; el('circle', { cx: f.x + dx + Math.cos(a) * 5, cy: f.y + dy + Math.sin(a) * 5, r: 4, fill: col, stroke: INK, 'stroke-width': 1.2 }, g); }
+      el('circle', { cx: f.x + dx, cy: f.y + dy, r: 3, fill: '#fff7b0' }, g);
+    }
+  }
+  for (const [c, r] of [[1, 2], [3, 2]]) { const f = mid(c === 1 ? 2 : 3, r); for (const [dx, dy] of [[-30, 30], [-18, 36], [28, -30], [36, -22]]) el('ellipse', { cx: f.x + dx, cy: f.y + dy, rx: 4, ry: 5, fill: '#d4bb7a' }, g); }
   // the gate at the exit: an arch with Bao's tree house on it
   const ex = mid(MAZE.exit.c, MAZE.exit.r);
   R(g, ex.x - 40, ex.y - 40, 80, 80, '#ffe9a0', { rx: 16, 'stroke-width': 3 });

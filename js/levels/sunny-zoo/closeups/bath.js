@@ -33,6 +33,12 @@ export function bath(game, g, panel) {
   const scene = el('g', null, g);
   R(scene, X + 30, Y + 30, 500, 496, '#9fdcf2', { rx: 22, 'stroke-width': 4 });
   patch(scene, `M${X + 32},${Y + 360} h496 v144 q0,20 -20,20 h-456 q-20,0 -20,-20Z`, '#e8cf8a');
+  // far hills, a log fence and a rubber duck, so it is clearly the elephants' yard
+  patch(scene, `M${X + 32},${Y + 362} v-52 c60,-34 130,-30 190,-4 c70,-36 170,-34 240,0 c30,-10 50,-8 66,-2 v58Z`, '#86cf8a');
+  for (let i = 0; i < 6; i++) R(scene, X + 52 + i * 92, Y + 322, 14, 44, '#c98a4c', { rx: 4, 'stroke-width': 2.5 });
+  R(scene, X + 34, Y + 334, 492, 10, '#c98a4c', { rx: 4, 'stroke-width': 2.5 });
+  E(scene, X + 76, Y + 404, 24, 16, '#ffd23f'); C(scene, X + 92, Y + 386, 12, '#ffd23f');
+  P(scene, `M${X + 102},${Y + 384} l13,3 l-12,6Z`, '#ff8a3c', { 'stroke-width': 2 }); C(scene, X + 95, Y + 383, 2.4, INK, NO);
   E(scene, X + 280, Y + 452, 200, 46, '#8a6242');
   E(scene, X + 280, Y + 446, 176, 34, '#6c4a30', NO);
 

@@ -18,8 +18,8 @@ from home. Zara the zookeeper asks the Clue Crew to help before the zoo opens.
 
 Intro captions:
 
-1. The wind blows all night at Sunny Hill Zoo.
-2. Whoosh! Three little friends are far from home.
+1. A big wind blows at the zoo.
+2. Whoosh! Three friends are lost.
 3. Zara needs the Clue Crew!
 
 Ending: the wind drops, the gates open, balloons go up. Caption: "Case closed! Everyone is home."
