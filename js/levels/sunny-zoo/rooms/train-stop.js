@@ -87,7 +87,7 @@ export default {
     if (s.flags.plankTaken) return null;
     if (s.flags.trainDone) return { id: 'take', nudge: H.take, sparkle: 'plank' };
     if (!s.flags.metGus && !s.flags.cars) return { id: 'gus', nudge: H.gus[0], clear: H.gus[1], sparkle: 'gus' };
-    return { id: 'cars-' + (s.flags.cars || 0), nudge: H.cars[0], clear: H.cars[1], sparkle: 'car-' + ((s.flags.cars || 0) + 1) };
+    return { id: 'cars-' + (s.flags.cars || 0), nudge: H.cars[0], clear: H.cars[1], sparkle: 'car-' + Math.min(3, (s.flags.cars || 0) + 1) };
   },
 
   art,
