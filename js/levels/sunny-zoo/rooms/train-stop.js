@@ -172,7 +172,7 @@ function art(game, layer) {
 
   // the zebra looks over the fence: her body shows between the rails
   const zeb = G(back, 642, 252, 0.84);
-  const zTail = el('g', { class: 'sway', style: 'transform-origin:128px 84px;animation-duration:2.4s' }, zeb);
+  const zTail = el('g', { class: 'sway', style: 'transform-box:view-box;transform-origin:128px 84px;animation-duration:2.4s' }, zeb);
   bar(zTail, 'M128,84 C144,90 148,108 142,122', K.white, 4);
   P(zTail, 'M138,118 C134,128 138,138 146,140 C150,132 150,124 146,118Z', K.stripe, THIN);
   E(zeb, 58, 96, 74, 36, K.white);
@@ -306,7 +306,7 @@ function art(game, layer) {
   patch(mid, d, K.teal);
   Ln(mid, `M12,244 H306 V258 ${scal} Z`, INK, 3);
   for (const x of [20, 292]) { R(mid, x, 264, 10, 130, K.white, { rx: 3 }); patch(mid, `M${x + 5.5},266 h3 v126 h-3Z`, K.steelLt); }
-  const basket = el('g', { class: 'sway', style: 'transform-origin:270px 262px;animation-duration:2.9s' }, mid);
+  const basket = el('g', { class: 'sway', style: 'transform-box:view-box;transform-origin:270px 262px;animation-duration:2.9s' }, mid);
   Ln(basket, 'M270,264 L258,288 M270,264 L282,288', INK, 2);
   el('path', { d: dots([[260, 284], [270, 280], [280, 285]], 6), fill: K.rose, stroke: INK, 'stroke-width': 2 }, basket);
   P(basket, 'M254,288 H286 C286,302 278,308 270,308 C262,308 254,302 254,288Z', ZOO.wood, THIN);
